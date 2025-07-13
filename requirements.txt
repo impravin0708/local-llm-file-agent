@@ -1,0 +1,4 @@
+ollama
+llama-index
+langchain
+python-dotenv
