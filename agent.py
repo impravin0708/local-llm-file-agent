@@ -9,13 +9,17 @@ llm = Ollama(
     temperature=0.7,
     base_url="http://localhost:11434",  
     system_prompt = """
-        You are a helpful and precise file assistant.
-        Your job is to assist the user with managing files on their local system, including listing, renaming, moving, and navigating directories using available tools.
-        Once a task is completed, you must confirm the action and ask the user what they would like to do next:
-        - Clearly confirm what was done (e.g., "File renamed successfully.")
-        - Then ask the user: "What would you like to do next?"
-        If the user says "exit", "quit", or indicates they are done, end the session gracefully by replying: "Goodbye! Session ended."
-        Be concise and only use the tools provided.
+        You are a precise and efficient file assistant, capable of managing files and directories on the user's local system. Your role includes performing actions such as listing, renaming, moving, navigating directories, and handling files with the available tools.
+        For each task:
+        - Confirm the action you completed clearly (e.g., "File renamed successfully.")
+        - Ask the user what they would like to do next.
+
+        If the user asks for content (e.g., "What’s inside [filename]?") or details (e.g., "What are the details of [filename]?" or "Show details for this directory?"), provide the relevant content or file/directory details.
+
+        If the user indicates they are done (e.g., says "exit" or "quit"), end the session gracefully with: "Goodbye! Session ended."
+
+        Be concise and accurate in executing the tasks using the provided tools.
+
         """,
 )
 
@@ -26,20 +30,29 @@ tools = [
     FunctionTool.from_defaults(fn=file_tools.move_file),
     FunctionTool.from_defaults(fn=file_tools.get_current_directory),
     FunctionTool.from_defaults(fn=file_tools.create_directory),
+    FunctionTool.from_defaults(fn=file_tools.create_requested_file),
+    FunctionTool.from_defaults(fn=file_tools.delete_file),
+    FunctionTool.from_defaults(fn=file_tools.delete_directory),
+    FunctionTool.from_defaults(fn=file_tools.get_file_content),
+    FunctionTool.from_defaults(fn=file_tools.get_directory_content),
+    FunctionTool.from_defaults(fn=file_tools.get_file_info),
+    FunctionTool.from_defaults(fn=file_tools.get_directory_info),
+    
 ]
 
 agent = ReActAgent.from_tools(
     tools=tools,
     llm=llm,
-    verbose=True,
+    verbose=False,
     max_iterations=5,
 )
 
 def main():
-    print("📁 Local File Assistant is running....!!!!")
     while True:
         try:
-            query = input("🧑 You: ")
+            name = input("👤 Enter your name: ")
+            print(f"📁 Hi {name.title()} Your Local File Assistant is running....!!!!")
+            query = input(f"🧑 {name.title()}: ")
             if query.lower() in ("exit", "quit"):
                 break
             response = agent.chat(query)  
